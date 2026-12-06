@@ -18,7 +18,7 @@ let connected=false;
 async function api(action,payload){
   if(!settings.url) {const e=new Error("Alamat server belum diisi di menu Pengaturan.");e.code="NOURL";throw e;}
   let res;
-  try{res=await fetch(settings.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,pin:settings.pin,token:ssoToken(),...(payload||{})})});}
+  try{res=await fetch(settings.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,pin:settings.pin,sso:ssoToken(),...(payload||{})})});}
   catch{const e=new Error("Server tidak bisa dihubungi. Periksa internet dan alamat server.");e.code="NET";setConn(false,e.message);throw e;}
   let j; try{j=await res.json();}catch{const e=new Error("Jawaban server tidak terbaca. Pastikan Web app di-deploy dengan akses Anyone.");setConn(false,e.message);throw e;}
   if(!j.ok){const e=new Error(j.error||"Permintaan gagal.");e.code=j.code;if(j.code==="PIN"||j.code==="SETUP")setConn(false,e.message);throw e;}
