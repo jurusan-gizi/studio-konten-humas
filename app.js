@@ -4,17 +4,21 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const STATUSES=["Draf","Siap kirim","Terkirim ke Humas","Tayang","Perlu revisi"];
 const DEFAULT_FORM="https://docs.google.com/forms/d/e/1FAIpQLSfm0uFqvNo6xJxjU4XfYJMkmnL6iuCCmawkNWZvsICT54v-RA/viewform";
 const DEFAULT_TAGS="#PoltekkesMakassar #Kemenkes";
+/* Alamat server tetap. Bila Apps Script di-deploy ulang lewat "Kelola deployment → Versi baru", URL ini tidak berubah. */
+const SERVER_URL="https://script.google.com/macros/s/AKfycbzugOchJ_O_XTVaD0cK5LNT9kAmaxi1NV4xVTdHAZffCP9qbwbvyT_jMStUcS5-JDuy/exec";
+/* Token login Gizi-Link (staf). Bila ada, PIN tidak diperlukan. */
+function ssoToken(){try{const s=window.GiziSSO&&window.GiziSSO.getStaf?window.GiziSSO.getStaf():null;return s&&s.token?s.token:"";}catch{return "";}}
 const TITLES={dashboard:"Dashboard",buat:"Buat Desain",tersimpan:"Desain Tersimpan",kalender:"Kalender Konten",pengaturan:"Pengaturan"};
 
 /* ---------- pengaturan & server ---------- */
-function loadSettings(){let s={};try{s=JSON.parse(localStorage.getItem("skh-settings")||"{}");}catch{}return {url:s.url||"",pin:s.pin||"",form:s.form||DEFAULT_FORM,tags:s.tags||DEFAULT_TAGS};}
+function loadSettings(){let s={};try{s=JSON.parse(localStorage.getItem("skh-settings")||"{}");}catch{}return {url:SERVER_URL,pin:s.pin||"",form:s.form||DEFAULT_FORM,tags:s.tags||DEFAULT_TAGS};}
 let settings=loadSettings();
 function saveSettings(){try{localStorage.setItem("skh-settings",JSON.stringify(settings));}catch{}}
 let connected=false;
 async function api(action,payload){
   if(!settings.url) {const e=new Error("Alamat server belum diisi di menu Pengaturan.");e.code="NOURL";throw e;}
   let res;
-  try{res=await fetch(settings.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,pin:settings.pin,...(payload||{})})});}
+  try{res=await fetch(settings.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,pin:settings.pin,token:ssoToken(),...(payload||{})})});}
   catch{const e=new Error("Server tidak bisa dihubungi. Periksa internet dan alamat server.");e.code="NET";setConn(false,e.message);throw e;}
   let j; try{j=await res.json();}catch{const e=new Error("Jawaban server tidak terbaca. Pastikan Web app di-deploy dengan akses Anyone.");setConn(false,e.message);throw e;}
   if(!j.ok){const e=new Error(j.error||"Permintaan gagal.");e.code=j.code;if(j.code==="PIN"||j.code==="SETUP")setConn(false,e.message);throw e;}
@@ -157,10 +161,10 @@ $("calNext").onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);renderCalenda
 $("calToday").onclick=()=>{calMonth=new Date();calMonth.setDate(1);renderCalendar();};
 
 /* ---------- pengaturan ---------- */
-function fillSettings(){$("sUrl").value=settings.url;$("sPin").value=settings.pin;$("sForm").value=settings.form;$("sTags").value=settings.tags;}
+function fillSettings(){$("sUrl").value=SERVER_URL;$("sPin").value=settings.pin;$("sPinNote").textContent=ssoToken()?"Anda masuk lewat Gizi-Link, PIN tidak perlu diisi.":"Hanya perlu diisi bila aplikasi dibuka di luar Gizi-Link.";$("sForm").value=settings.form;$("sTags").value=settings.tags;}
 $("setForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  settings={url:$("sUrl").value.trim(),pin:$("sPin").value.trim(),form:$("sForm").value.trim()||DEFAULT_FORM,tags:$("sTags").value.trim()||DEFAULT_TAGS};
+  settings={url:SERVER_URL,pin:$("sPin").value.trim(),form:$("sForm").value.trim()||DEFAULT_FORM,tags:$("sTags").value.trim()||DEFAULT_TAGS};
   saveSettings(); $("setMsg").textContent="Menghubungkan…";
   try{await api("ping");setConn(true);$("setMsg").textContent="Tersimpan. Aplikasi terhubung ke server.";loaded=false;}
   catch(err){$("setMsg").textContent=err.message;}
@@ -486,6 +490,6 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
   fillPostFields();
   try{await Promise.all([document.fonts.load(font(700,58)),document.fonts.load(font(400,31)),document.fonts.load(font(500,24))]);}catch{}
   try{await loadTemplates();}catch{toast("Template gagal dimuat.");}
-  if(settings.url&&settings.pin){api("ping").catch(()=>{});} else setConn(false,"Alamat server dan PIN belum diisi di menu Pengaturan.");
+  if(ssoToken()||settings.pin){api("ping").catch(()=>{});} else setConn(false,"Buka aplikasi ini dari Gizi-Link, atau isi PIN di menu Pengaturan.");
   go(location.hash.slice(1)||"dashboard");
 })();

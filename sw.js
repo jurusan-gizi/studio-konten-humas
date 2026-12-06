@@ -1,5 +1,5 @@
 /* Service worker: simpan tampilan aplikasi agar cepat dibuka dan tetap bisa dipakai saat sinyal lemah. */
-const CACHE = "studio-konten-v1";
+const CACHE = "studio-konten-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "editor-core.js", "manifest.webmanifest",
   "assets/t1.jpg", "assets/t2.jpg", "assets/t3.jpg", "assets/t4.jpg",
   "assets/mask-t2.png", "assets/mask-t3.png", "assets/mask-t4.png",

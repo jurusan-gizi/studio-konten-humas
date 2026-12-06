@@ -187,8 +187,8 @@
       <section data-page="pengaturan" hidden>
         <div class="card" style="max-width:720px">
           <form id="setForm" class="panel">
-            <div class="field"><label for="sUrl">Alamat server (URL Web app Apps Script)</label><input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/.../exec" required><small>Didapat setelah Deploy → Web app di Apps Script.</small></div>
-            <div class="field"><label for="sPin">PIN</label><input type="password" id="sPin" autocomplete="current-password" required><small>Sama dengan PIN di CONFIG Code.gs. Disimpan hanya di perangkat ini.</small></div>
+            <div class="field"><label for="sUrl">Alamat server (URL Web app Apps Script)</label><input type="url" id="sUrl" readonly><small>Sudah terpasang otomatis di aplikasi.</small></div>
+            <div class="field"><label for="sPin">PIN</label><input type="password" id="sPin" autocomplete="current-password"><small id="sPinNote">Hanya perlu diisi bila aplikasi dibuka di luar Gizi-Link.</small></div>
             <div class="field"><label for="sForm">Tautan Google Form Humas</label><input type="url" id="sForm"><small>Formulir Permintaan Publikasi Informasi Poltekkes Kemenkes Makassar.</small></div>
             <div class="field"><label for="sTags">Tagar wajib bawaan</label><input type="text" id="sTags"></div>
             <div class="toolbar"><button class="btn primary" type="submit">Simpan dan tes koneksi</button><span class="hint" id="setMsg" role="status"></span></div>
@@ -237,6 +237,7 @@
   </div>
 </dialog>
 
+<script src="https://jurusan-gizi.github.io/sso.js"></script>
 <script src="editor-core.js"></script>
 <script src="app.js"></script>
 </body>
